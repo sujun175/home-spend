@@ -1,0 +1,1433 @@
+
+
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的装修进度看板</title>
+<style>
+/* ========== 基础重置与变量 ========== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #faf7f2;
+    --card-bg: #ffffff;
+    --wood: #8d6e63;
+    --wood-light: #a1887f;
+    --wood-pale: #efebe9;
+    --text: #3e2723;
+    --text-secondary: #6d5d4b;
+    --border: #e0d5c7;
+    --shadow: 0 2px 12px rgba(62, 39, 35, 0.08);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.2s ease;
+    --gray-tag-bg: #e0e0e0;
+    --gray-tag-text: #616161;
+    --blue-tag-bg: #bbdefb;
+    --blue-tag-text: #0d47a1;
+    --green-tag-bg: #c8e6c9;
+    --green-tag-text: #1b5e20;
+    --orange-tag-bg: #ffe0b2;
+    --orange-tag-text: #e65100;
+    --danger: #e57373;
+    --danger-hover: #ef5350;
+    --btn-primary: #8d6e63;
+    --btn-primary-hover: #6d4c41;
+    --btn-success: #66bb6a;
+    --btn-success-hover: #43a047;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ========== 布局 ========== */
+.app-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+}
+
+/* ========== 头部 ========== */
+.header {
+    text-align: center;
+    padding: 28px 20px 10px;
+}
+.header h1 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    color: var(--wood);
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.header h1::before,
+.header h1::after {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 2px;
+    background: var(--wood-light);
+    border-radius: 1px;
+}
+.header .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-top: 4px;
+}
+
+/* ========== 汇总卡片 ========== */
+.summary-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 18px 0 20px;
+}
+.summary-card {
+    flex: 1 1 180px;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--wood);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 150px;
+}
+.summary-card.warn {
+    border-left-color: var(--danger);
+}
+.summary-card .label {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+}
+.summary-card .value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+}
+.summary-card.warn .value {
+    color: #c62828;
+}
+
+/* ========== 工具栏 ========== */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.toolbar button {
+    padding: 9px 18px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+.btn-wood {
+    background: var(--btn-primary);
+    color: #fff;
+}
+.btn-wood:hover {
+    background: var(--btn-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(109, 76, 65, 0.25);
+}
+.btn-outline {
+    background: #fff;
+    color: var(--wood);
+    border: 1.5px solid var(--wood);
+}
+.btn-outline:hover {
+    background: var(--wood-pale);
+}
+.btn-success {
+    background: var(--btn-success);
+    color: #fff;
+}
+.btn-success:hover {
+    background: var(--btn-success-hover);
+}
+.btn-danger {
+    background: #fff;
+    color: var(--danger);
+    border: 1.5px solid var(--danger);
+}
+.btn-danger:hover {
+    background: #ffebee;
+}
+.toolbar .spacer {
+    flex: 1;
+}
+
+/* ========== 添加表单 ========== */
+.add-form-wrapper {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+}
+.add-form-wrapper input,
+.add-form-wrapper select {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    background: #fff;
+    color: var(--text);
+    transition: border var(--transition);
+    min-width: 100px;
+}
+.add-form-wrapper input:focus,
+.add-form-wrapper select:focus {
+    outline: none;
+    border-color: var(--wood);
+    box-shadow: 0 0 0 3px rgba(141, 110, 99, 0.1);
+}
+.add-form-wrapper input[name="name"] {
+    flex: 2 1 180px;
+}
+.add-form-wrapper input[name="unitPrice"] {
+    flex: 0.7 1 90px;
+}
+.add-form-wrapper input[name="estimatedCost"] {
+    flex: 1 1 110px;
+}
+.add-form-wrapper select {
+    flex: 0.8 1 100px;
+}
+.add-form-wrapper input[name="note"] {
+    flex: 2 1 160px;
+}
+.add-form-wrapper button {
+    flex: 0 0 auto;
+}
+
+/* ========== 表格容器 ========== */
+.table-wrap {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+    font-size: 0.9rem;
+}
+.table-wrap thead th {
+    background: #f5f0eb;
+    color: var(--text);
+    font-weight: 600;
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+.table-wrap tbody td {
+    padding: 10px;
+    border-bottom: 1px solid #f0ebe4;
+    vertical-align: middle;
+}
+.table-wrap tbody tr:nth-child(even) {
+    background: #fdfbf8;
+}
+.table-wrap tbody tr:hover {
+    background: #f8f3ec;
+}
+.table-wrap .editable {
+    cursor: pointer;
+    border-radius: 3px;
+    padding: 2px 4px;
+    transition: background var(--transition);
+}
+.table-wrap .editable:hover {
+    background: #f0e6da;
+}
+.table-wrap .readonly {
+    color: var(--text-secondary);
+}
+.table-wrap .cell-unitprice {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+/* 状态标签 */
+.tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+.tag-gray {
+    background: var(--gray-tag-bg);
+    color: var(--gray-tag-text);
+}
+.tag-blue {
+    background: var(--blue-tag-bg);
+    color: var(--blue-tag-text);
+}
+.tag-green {
+    background: var(--green-tag-bg);
+    color: var(--green-tag-text);
+}
+.tag-orange {
+    background: var(--orange-tag-bg);
+    color: var(--orange-tag-text);
+}
+/* 操作按钮 */
+.action-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: all var(--transition);
+    margin: 2px 3px;
+    white-space: nowrap;
+}
+.action-btn-detail {
+    background: #e8e0d8;
+    color: var(--wood);
+}
+.action-btn-detail:hover {
+    background: #d7ccc8;
+}
+.action-btn-delete {
+    background: #ffebee;
+    color: #c62828;
+}
+.action-btn-delete:hover {
+    background: #ffcdd2;
+}
+
+/* ========== 弹窗 ========== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.modal-dialog {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 720px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.25s ease;
+}
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+.modal-dialog.wide {
+    max-width: 850px;
+}
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.modal-header h2 {
+    font-size: 1.15rem;
+    color: var(--wood);
+    font-weight: 700;
+}
+.modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #f5f0eb;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition);
+}
+.modal-close:hover {
+    background: #e0d5c7;
+    color: var(--text);
+}
+.modal-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+    flex: 1;
+}
+.modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+/* ========== 明细弹窗内部表格 ========== */
+.detail-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+}
+.detail-meta span {
+    background: #fdfbf8;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+}
+.mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+}
+.mini-table th {
+    background: #f5f0eb;
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+}
+.mini-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f0ebe4;
+}
+.mini-table tbody tr:hover {
+    background: #fdfbf8;
+}
+.add-bill-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+}
+.add-bill-row input {
+    flex: 1 1 120px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+}
+.add-bill-row input:focus {
+    outline: none;
+    border-color: var(--wood);
+}
+
+/* ========== CSV归类卡片 ========== */
+.csv-card {
+    background: #fdfbf8;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    text-align: center;
+}
+.csv-card .csv-progress {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+.csv-card .csv-info {
+    font-size: 1rem;
+    margin-bottom: 6px;
+}
+.csv-card .csv-info strong {
+    color: var(--wood);
+}
+.csv-card .csv-amount {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+}
+.csv-card select {
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    min-width: 220px;
+    background: #fff;
+}
+.csv-card .csv-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+    .app-container {
+        padding: 10px 8px 30px;
+    }
+    .summary-row {
+        gap: 8px;
+    }
+    .summary-card {
+        flex: 1 1 130px;
+        padding: 12px 14px;
+    }
+    .summary-card .value {
+        font-size: 1.3rem;
+    }
+    .add-form-wrapper {
+        padding: 12px;
+        gap: 6px;
+    }
+    .add-form-wrapper input,
+    .add-form-wrapper select {
+        font-size: 0.82rem;
+        padding: 7px 8px;
+    }
+    .table-wrap table {
+        font-size: 0.8rem;
+        min-width: 700px;
+    }
+    .table-wrap thead th,
+    .table-wrap tbody td {
+        padding: 7px 6px;
+    }
+    .modal-dialog {
+        max-width: 98vw;
+        max-height: 90vh;
+        border-radius: 10px;
+    }
+    .modal-body {
+        padding: 14px;
+    }
+    .csv-card select {
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .toolbar {
+        gap: 6px;
+    }
+    .toolbar button {
+        padding: 7px 12px;
+        font-size: 0.78rem;
+    }
+    .action-btn {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+}
+</style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>我的装修进度看板</h1>
+            <p class="subtitle">Renovation Progress &amp; Expense Tracker</p>
+        </div>
+
+        <!-- 汇总卡片 -->
+        <div class="summary-row" id="summaryRow"></div>
+
+        <!-- 工具栏 -->
+        <div class="toolbar">
+            <button class="btn-wood" onclick="toggleAddForm()" id="btnToggleAdd">＋ 添加项目</button>
+            <button class="btn-outline" onclick="triggerCsvImport()">📥 导入CSV账单</button>
+            <button class="btn-success" onclick="exportProjectsCSV()">📤 导出项目CSV</button>
+            <button class="btn-outline" onclick="exportBillsCSV()">📤 导出明细CSV</button>
+            <span class="spacer"></span>
+            <button class="btn-danger" onclick="clearAllData()">🗑 清空所有数据</button>
+        </div>
+
+        <!-- 添加/编辑项目表单（默认隐藏） -->
+        <div class="add-form-wrapper" id="addFormWrapper" style="display:none;">
+            <input type="text" name="name" placeholder="项目名称 *" id="fName" />
+            <input type="number" name="unitPrice" placeholder="单价（可选）" id="fUnitPrice" step="0.01" min="0" />
+            <input type="number" name="estimatedCost" placeholder="预估总价 *" id="fEstimatedCost" step="0.01" min="0" />
+            <select id="fStatus">
+                <option value="未开始">未开始</option>
+                <option value="进行中">进行中</option>
+                <option value="已完成">已完成</option>
+                <option value="有变动">有变动</option>
+            </select>
+            <input type="text" name="note" placeholder="备注（可选）" id="fNote" />
+            <button class="btn-wood" onclick="submitProject()" id="btnSubmitProject">确认添加</button>
+            <button class="btn-outline" onclick="cancelEdit()" id="btnCancelEdit" style="display:none;">取消编辑</button>
+            <input type="hidden" id="fEditId" value="" />
+        </div>
+
+        <!-- 项目表格 -->
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>项目名称</th>
+                        <th>单价</th>
+                        <th>预估总价</th>
+                        <th>已产生费用</th>
+                        <th>当前状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="projectTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 弹窗容器（动态生成） -->
+    <div id="modalContainer"></div>
+
+    <!-- 隐藏的文件选择器 -->
+    <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleCsvFile(event)" />
+
+    <script>
+        (function() {
+            // ==================== 数据管理 ====================
+            const STORAGE_KEY_PROJECTS = 'reno_projects';
+            const STORAGE_KEY_BILLS = 'reno_bills';
+
+            /** 生成唯一ID */
+            function genId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
+
+            /** 格式化金额 */
+            function fmt(n) {
+                const num = parseFloat(n) || 0;
+                return num.toFixed(2);
+            }
+
+            /** 状态排序权重 */
+            function statusWeight(s) {
+                const map = { '进行中': 0, '有变动': 1, '未开始': 2, '已完成': 3 };
+                return map[s] !== undefined ? map[s] : 4;
+            }
+
+            // ==================== 预设数据 ====================
+            function getDefaultProjects() {
+                // 解析自Excel预设数据，按列位置映射：A=名称 B=单价(可选) C=预计 D=已花费(可选) E=状态
+                const raw = [
+                    { n: '铲顶', u: 300, e: 0, s: '已完成' },
+                    { n: '阳台刨墙', u: 300, e: 0, s: '已完成' },
+                    { n: '砸墙', u: 1200, e: 500, s: '已完成' },
+                    { n: '脚线开槽', u: 300, e: 0, s: '已完成' },
+                    { n: '垒墙', u: 400, e: 1000, s: '已完成' },
+                    { n: '垃圾清理', u: 800, e: 0, s: '已完成' },
+                    { n: '断桥铝113', u: 380, e: 6969, s: '已完成' },
+                    { n: '水管', u: 2200, e: 2924, s: '已完成' },
+                    { n: '电线', u: null, e: 4500, s: '进行中' },
+                    { n: '防水', u: null, e: 1000, s: '已完成' },
+                    { n: '开关插座', u: null, e: 1500, s: '未开始' },
+                    { n: '包管', u: null, e: 1000, s: '未开始' },
+                    { n: '河沙', u: null, e: 1800, s: '未开始' },
+                    { n: '水泥', u: null, e: 2300, s: '未开始' },
+                    { n: '上料', u: null, e: 600, s: '未开始' },
+                    { n: '地砖', u: null, e: 10516, s: '未开始' },
+                    { n: '瓷砖胶', u: null, e: 1000, s: '未开始' },
+                    { n: '美缝', u: null, e: 1500, s: '未开始' },
+                    { n: '地板保护膜', u: null, e: 200, s: '未开始' },
+                    { n: '贴砖工费', u: null, e: 8500, s: '未开始' },
+                    { n: '客餐厅走廊吊顶', u: 110, e: 4300, s: '未开始' },
+                    { n: '厨房卫生间集成吊顶', u: 130, e: 1784, s: '未开始' },
+                    { n: '石膏线', u: 12, e: 1080, s: '未开始' },
+                    { n: '窗帘盒', u: 100, e: 500, s: '未开始' },
+                    { n: '油漆', u: null, e: 8000, s: '未开始' },
+                    { n: '柜体', u: 560, e: 28560, s: '未开始' },
+                    { n: '推拉门', u: 350, e: 2800, s: '未开始' },
+                    { n: '洗衣柜', u: null, e: 1500, s: '未开始' },
+                    { n: '橱柜', u: 600, e: 3330, s: '未开始' },
+                    { n: '实木卧室门', u: 800, e: 2400, s: '未开始' },
+                    { n: '卫生间门钛合金', u: 800, e: 1600, s: '未开始' },
+                    { n: '哑口木套', u: 80, e: 1000, s: '未开始' },
+                    { n: '大理石窗台面套', u: 80, e: 480, s: '未开始' },
+                    { n: '干湿分离淋浴房', u: null, e: 1200, s: '未开始' },
+                    { n: '马桶花洒脸盆五件套(森氏)', u: 2300, e: 4600, s: '未开始' },
+                    { n: '热水器好太太', u: null, e: 1200, s: '未开始' },
+                    { n: '油烟机灶好太太', u: null, e: 2000, s: '未开始' },
+                    { n: '五金件', u: null, e: 600, s: '未开始' },
+                    { n: '主灯', u: null, e: 3000, s: '未开始' },
+                    { n: '电动晾衣架', u: null, e: 1200, s: '未开始' },
+                    { n: '保洁', u: null, e: 600, s: '未开始' },
+                    { n: '家电', u: null, e: 50000, s: '未开始' },
+                ];
+                return raw.map(r => ({
+                    id: genId(),
+                    name: r.n,
+                    unitPrice: r.u,
+                    estimatedCost: r.e,
+                    status: r.s,
+                    note: '',
+                }));
+            }
+
+            function getDefaultBills(projects) {
+                // 根据预设项目创建模拟账单明细
+                const map = {};
+                projects.forEach(p => { map[p.name] = p.id; });
+
+                const bills = [
+                    { pid: map['铲顶'] || '', counterparty: '装修施工队', description: '铲除旧天花板顶面',
+                        amount: 300 },
+                    { pid: map['电线'] || '', counterparty: '五金建材店', description: '电线电缆及线管配件', amount: 400 },
+                    { pid: map['断桥铝113'] || '', counterparty: '门窗公司', description: '断桥铝窗户定制含安装',
+                    amount: 6600 },
+                    { pid: map['砸墙'] || '', counterparty: '拆除施工队', description: '室内墙体拆除', amount: 500 },
+                    { pid: map['防水'] || '', counterparty: '建材店', description: '防水涂料及施工', amount: 300 },
+                    { pid: map['马桶花洒脸盆五件套(森氏)'] || '', counterparty: '卫浴旗舰店',
+                        description: '马桶花洒脸盆五件套(定金)', amount: 3088 },
+                ];
+
+                return bills
+                    .filter(b => b.pid) // 确保项目存在
+                    .map(b => ({
+                        id: genId(),
+                        projectId: b.pid,
+                        counterparty: b.counterparty,
+                        description: b.description,
+                        amount: b.amount,
+                        createdAt: new Date().toISOString(),
+                    }));
+            }
+
+            // ==================== 状态管理 ====================
+            let projects = [];
+            let bills = [];
+
+            function loadData() {
+                const p = localStorage.getItem(STORAGE_KEY_PROJECTS);
+                const b = localStorage.getItem(STORAGE_KEY_BILLS);
+                if (p) {
+                    try { projects = JSON.parse(p); } catch (e) { projects = []; }
+                }
+                if (b) {
+                    try { bills = JSON.parse(b); } catch (e) { bills = []; }
+                }
+                // 首次使用：加载预设数据
+                if (!p && !b) {
+                    projects = getDefaultProjects();
+                    bills = getDefaultBills(projects);
+                    saveData();
+                }
+            }
+
+            function saveData() {
+                localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
+                localStorage.setItem(STORAGE_KEY_BILLS, JSON.stringify(bills));
+            }
+
+            /** 计算某项目的已产生费用 */
+            function calcSpent(projectId) {
+                return bills
+                    .filter(b => b.projectId === projectId)
+                    .reduce((sum, b) => sum + (parseFloat(b.amount) || 0), 0);
+            }
+
+            /** 排序项目：进行中 > 有变动 > 未开始 > 已完成 */
+            function sortProjects(list) {
+                return list.slice().sort((a, b) => statusWeight(a.status) - statusWeight(b.status));
+            }
+
+            // ==================== 渲染 ====================
+            function renderAll() {
+                renderSummary();
+                renderTable();
+            }
+
+            function renderSummary() {
+                const totalEst = projects.reduce((s, p) => s + (parseFloat(p.estimatedCost) || 0), 0);
+                const totalSpent = projects.reduce((s, p) => s + calcSpent(p.id), 0);
+                const remaining = totalEst - totalSpent;
+                const isOver = remaining < 0;
+
+                document.getElementById('summaryRow').innerHTML = `
+                    <div class="summary-card">
+                        <span class="label">📋 总预估费用</span>
+                        <span class="value">¥ ${fmt(totalEst)}</span>
+                    </div>
+                    <div class="summary-card">
+                        <span class="label">💰 总已产生费用</span>
+                        <span class="value">¥ ${fmt(totalSpent)}</span>
+                    </div>
+                    <div class="summary-card${isOver ? ' warn' : ''}">
+                        <span class="label">🏦 剩余预算</span>
+                        <span class="value">¥ ${fmt(remaining)}</span>
+                    </div>
+                `;
+            }
+
+            function renderTable() {
+                const sorted = sortProjects(projects);
+                const tbody = document.getElementById('projectTableBody');
+                if (sorted.length === 0) {
+                    tbody.innerHTML =
+                        `<tr><td colspan="6" style="text-align:center;padding:40px;color:#999;">暂无项目，点击上方按钮添加吧 🏠</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = sorted.map(p => {
+                    const spent = calcSpent(p.id);
+                    const upDisplay = p.unitPrice !== null && p.unitPrice !== undefined ? `¥ ${fmt(p
+                        .unitPrice)}` : '<span style="color:#bbb;">—</span>';
+                    const tagClass = {
+                        '未开始': 'tag-gray',
+                        '进行中': 'tag-blue',
+                        '已完成': 'tag-green',
+                        '有变动': 'tag-orange'
+                    } [p.status] || 'tag-gray';
+                    return `
+                    <tr data-id="${p.id}">
+                        <td><span class="editable" data-field="name" data-id="${p.id}" title="双击编辑 / 单击查看明细">${escHtml(p.name)}</span></td>
+                        <td class="cell-unitprice"><span class="editable" data-field="unitPrice" data-id="${p.id}" title="双击编辑">${upDisplay}</span></td>
+                        <td><span class="editable" data-field="estimatedCost" data-id="${p.id}" title="双击编辑">¥ ${fmt(p.estimatedCost)}</span></td>
+                        <td class="readonly">¥ ${fmt(spent)}</td>
+                        <td><span class="tag ${tagClass} editable" data-field="status" data-id="${p.id}" title="双击切换状态">${p.status}</span></td>
+                        <td>
+                            <button class="action-btn action-btn-detail" onclick="openDetailModal('${p.id}')">📋 明细</button>
+                            <button class="action-btn action-btn-delete" onclick="deleteProject('${p.id}')">✕ 删除</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+
+                // 绑定双击编辑
+                tbody.querySelectorAll('.editable').forEach(el => {
+                    el.addEventListener('dblclick', function(e) {
+                        e.stopPropagation();
+                        startInlineEdit(this);
+                    });
+                });
+                // 单击项目名称打开明细
+                tbody.querySelectorAll('span.editable[data-field="name"]').forEach(el => {
+                    el.addEventListener('click', function(e) {
+                        if (this._pendingDbl) return;
+                        const id = this.dataset.id;
+                        openDetailModal(id);
+                    });
+                });
+            }
+
+            function escHtml(s) {
+                const div = document.createElement('div');
+                div.textContent = s;
+                return div.innerHTML;
+            }
+
+            // ==================== 内联编辑 ====================
+            let inlineEditTimer = null;
+
+            function startInlineEdit(span) {
+                const field = span.dataset.field;
+                const pid = span.dataset.id;
+                const project = projects.find(p => p.id === pid);
+                if (!project) return;
+
+                if (field === 'status') {
+                    // 状态：循环切换
+                    const order = ['未开始', '进行中', '已完成', '有变动'];
+                    const idx = order.indexOf(project.status);
+                    project.status = order[(idx + 1) % order.length];
+                    saveData();
+                    renderAll();
+                    return;
+                }
+
+                // 创建输入框
+                const origText = span.textContent.replace(/^¥\s*/, '').trim();
+                const input = document.createElement('input');
+                input.type = field === 'name' ? 'text' : 'number';
+                if (field !== 'name') {
+                    input.step = '0.01';
+                    input.min = '0';
+                }
+                input.value = field === 'name' ? project.name : (field === 'unitPrice' ? (project.unitPrice !== null ?
+                    project.unitPrice : '') : project.estimatedCost);
+                input.style.cssText =
+                    'width:100%;padding:3px 6px;border:1.5px solid #8d6e63;border-radius:4px;font-size:inherit;';
+
+                span.innerHTML = '';
+                span.appendChild(input);
+                input.focus();
+                input.select();
+
+                function finishEdit(save) {
+                    if (save) {
+                        const val = input.value.trim();
+                        if (field === 'name') {
+                            if (val) project.name = val;
+                        } else if (field === 'unitPrice') {
+                            project.unitPrice = val === '' ? null : (parseFloat(val) || 0);
+                        } else if (field === 'estimatedCost') {
+                            project.estimatedCost = Math.max(0, parseFloat(val) || 0);
+                        }
+                        saveData();
+                    }
+                    renderAll();
+                }
+
+                input.addEventListener('blur', () => finishEdit(true));
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') { e.preventDefault();
+                        finishEdit(true); } else if (e.key === 'Escape') { e.preventDefault();
+                        finishEdit(false); }
+                });
+            }
+
+            // ==================== 项目增删 ====================
+            function toggleAddForm() {
+                const wrap = document.getElementById('addFormWrapper');
+                const btn = document.getElementById('btnToggleAdd');
+                if (wrap.style.display === 'none' || !wrap.style.display) {
+                    wrap.style.display = 'flex';
+                    btn.textContent = '− 收起表单';
+                    resetForm();
+                } else {
+                    wrap.style.display = 'none';
+                    btn.textContent = '＋ 添加项目';
+                    cancelEdit();
+                }
+            }
+
+            function resetForm() {
+                document.getElementById('fName').value = '';
+                document.getElementById('fUnitPrice').value = '';
+                document.getElementById('fEstimatedCost').value = '';
+                document.getElementById('fStatus').value = '未开始';
+                document.getElementById('fNote').value = '';
+                document.getElementById('fEditId').value = '';
+                document.getElementById('btnSubmitProject').textContent = '确认添加';
+                document.getElementById('btnCancelEdit').style.display = 'none';
+            }
+
+            function cancelEdit() {
+                resetForm();
+            }
+
+            function submitProject() {
+                const name = document.getElementById('fName').value.trim();
+                const unitPriceStr = document.getElementById('fUnitPrice').value.trim();
+                const estStr = document.getElementById('fEstimatedCost').value.trim();
+                const status = document.getElementById('fStatus').value;
+                const note = document.getElementById('fNote').value.trim();
+                const editId = document.getElementById('fEditId').value;
+
+                if (!name) { alert('请输入项目名称'); return; }
+                if (!estStr) { alert('请输入预估总价'); return; }
+
+                const unitPrice = unitPriceStr === '' ? null : (parseFloat(unitPriceStr) || 0);
+                const estimatedCost = Math.max(0, parseFloat(estStr) || 0);
+
+                if (editId) {
+                    // 编辑模式
+                    const idx = projects.findIndex(p => p.id === editId);
+                    if (idx >= 0) {
+                        projects[idx].name = name;
+                        projects[idx].unitPrice = unitPrice;
+                        projects[idx].estimatedCost = estimatedCost;
+                        projects[idx].status = status;
+                        projects[idx].note = note;
+                    }
+                } else {
+                    // 添加模式
+                    projects.push({
+                        id: genId(),
+                        name,
+                        unitPrice,
+                        estimatedCost,
+                        status,
+                        note,
+                    });
+                }
+
+                saveData();
+                renderAll();
+                resetForm();
+                document.getElementById('addFormWrapper').style.display = 'none';
+                document.getElementById('btnToggleAdd').textContent = '＋ 添加项目';
+            }
+
+            /** 预填表单以编辑项目 */
+            window.editProject = function(pid) {
+                const p = projects.find(pr => pr.id === pid);
+                if (!p) return;
+                document.getElementById('fName').value = p.name;
+                document.getElementById('fUnitPrice').value = p.unitPrice !== null ? p.unitPrice : '';
+                document.getElementById('fEstimatedCost').value = p.estimatedCost;
+                document.getElementById('fStatus').value = p.status;
+                document.getElementById('fNote').value = p.note || '';
+                document.getElementById('fEditId').value = p.id;
+                document.getElementById('btnSubmitProject').textContent = '保存修改';
+                document.getElementById('btnCancelEdit').style.display = 'inline-block';
+                const wrap = document.getElementById('addFormWrapper');
+                wrap.style.display = 'flex';
+                document.getElementById('btnToggleAdd').textContent = '− 收起表单';
+                wrap.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            window.deleteProject = function(pid) {
+                const p = projects.find(pr => pr.id === pid);
+                if (!p) return;
+                if (!confirm(`确定删除项目「${p.name}」吗？\n关联的账单明细也会一并删除。`)) return;
+                projects = projects.filter(pr => pr.id !== pid);
+                bills = bills.filter(b => b.projectId !== pid);
+                saveData();
+                renderAll();
+                closeModal();
+            };
+
+            // ==================== 弹窗系统 ====================
+            function openModal(html, onClose) {
+                const container = document.getElementById('modalContainer');
+                container.innerHTML = `
+                    <div class="modal-overlay" id="modalOverlay">
+                        ${html}
+                    </div>`;
+                const overlay = document.getElementById('modalOverlay');
+                // 点击遮罩关闭
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === overlay) {
+                        closeModal();
+                        if (onClose) onClose();
+                    }
+                });
+                // ESC关闭
+                const escHandler = function(e) { if (e.key === 'Escape') { closeModal();
+                        document.removeEventListener('keydown', escHandler); if (onClose) onClose(); } };
+                document.addEventListener('keydown', escHandler);
+                document.body.style.overflow = 'hidden';
+            }
+
+            window.closeModal = function() {
+                document.getElementById('modalContainer').innerHTML = '';
+                document.body.style.overflow = '';
+            };
+
+            // ==================== 项目明细弹窗 ====================
+            window.openDetailModal = function(pid) {
+                const project = projects.find(p => p.id === pid);
+                if (!project) return;
+                const projectBills = bills.filter(b => b.projectId === pid);
+                const totalSpent = projectBills.reduce((s, b) => s + (parseFloat(b.amount) || 0), 0);
+
+                const tagClass = {
+                    '未开始': 'tag-gray',
+                    '进行中': 'tag-blue',
+                    '已完成': 'tag-green',
+                    '有变动': 'tag-orange'
+                } [project.status] || 'tag-gray';
+
+                const billsRows = projectBills.length === 0 ?
+                    '<tr><td colspan="5" style="text-align:center;color:#999;padding:16px;">暂无账单明细</td></tr>' :
+                    projectBills.map(b => `
+                    <tr>
+                        <td>${escHtml(b.counterparty)}</td>
+                        <td>${escHtml(b.description)}</td>
+                        <td>¥ ${fmt(b.amount)}</td>
+                        <td style="font-size:0.78rem;color:#999;">${new Date(b.createdAt).toLocaleDateString('zh-CN')}</td>
+                        <td><button class="action-btn action-btn-delete" onclick="deleteBill('${b.id}','${pid}')">✕</button></td>
+                    </tr>`).join('');
+
+                const html = `
+                    <div class="modal-dialog wide">
+                        <div class="modal-header">
+                            <h2>📋 ${escHtml(project.name)} — 账单明细</h2>
+                            <button class="modal-close" onclick="closeModal()">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="detail-meta">
+                                <span>状态：<b class="tag ${tagClass}" style="margin-left:6px;">${project.status}</b></span>
+                                <span>预估总价：<b>¥ ${fmt(project.estimatedCost)}</b></span>
+                                <span>已产生费用：<b>¥ ${fmt(totalSpent)}</b></span>
+                            </div>
+                            <table class="mini-table">
+                                <thead>
+                                    <tr><th>交易对方</th><th>商品说明</th><th>金额</th><th>时间</th><th>操作</th></tr>
+                                </thead>
+                                <tbody>${billsRows}</tbody>
+                            </table>
+                            <div class="add-bill-row">
+                                <input type="text" id="billCounterparty" placeholder="交易对方" />
+                                <input type="text" id="billDesc" placeholder="商品说明" />
+                                <input type="number" id="billAmount" placeholder="金额" step="0.01" min="0.01" style="max-width:120px;" />
+                                <button class="btn-wood" onclick="addCustomBill('${pid}')">＋ 添加明细</button>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-outline" onclick="editProject('${pid}');closeModal();">✎ 编辑项目</button>
+                            <button class="btn-outline" onclick="closeModal()">关闭</button>
+                        </div>
+                    </div>`;
+                openModal(html);
+            };
+
+            window.deleteBill = function(bid, pid) {
+                if (!confirm('确定删除这条账单明细吗？')) return;
+                bills = bills.filter(b => b.id !== bid);
+                saveData();
+                renderAll();
+                // 刷新弹窗
+                openDetailModal(pid);
+            };
+
+            window.addCustomBill = function(pid) {
+                const cp = document.getElementById('billCounterparty').value.trim();
+                const desc = document.getElementById('billDesc').value.trim();
+                const amtStr = document.getElementById('billAmount').value.trim();
+                if (!cp) { alert('请输入交易对方'); return; }
+                if (!desc) { alert('请输入商品说明'); return; }
+                if (!amtStr || parseFloat(amtStr) <= 0) { alert('请输入有效金额'); return; }
+                bills.push({
+                    id: genId(),
+                    projectId: pid,
+                    counterparty: cp,
+                    description: desc,
+                    amount: parseFloat(amtStr),
+                    createdAt: new Date().toISOString(),
+                });
+                saveData();
+                renderAll();
+                openDetailModal(pid);
+            };
+
+            // ==================== CSV导入 ====================
+            window.triggerCsvImport = function() {
+                document.getElementById('csvFileInput').value = '';
+                document.getElementById('csvFileInput').click();
+            };
+
+            /** 简易CSV解析器，处理引号转义 */
+            function parseCSV(text) {
+                const rows = [];
+                let row = [];
+                let cell = '';
+                let inQuotes = false;
+                for (let i = 0; i < text.length; i++) {
+                    const ch = text[i];
+                    if (inQuotes) {
+                        if (ch === '"') {
+                            if (i + 1 < text.length && text[i + 1] === '"') {
+                                cell += '"';
+                                i++;
+                            } else {
+                                inQuotes = false;
+                            }
+                        } else {
+                            cell += ch;
+                        }
+                    } else {
+                        if (ch === '"') {
+                            inQuotes = true;
+                        } else if (ch === ',') {
+                            row.push(cell.trim());
+                            cell = '';
+                        } else if (ch === '\n' || ch === '\r') {
+                            if (ch === '\r' && i + 1 < text.length && text[i + 1] === '\n') i++;
+                            row.push(cell.trim());
+                            if (row.length > 0 && !(row.length === 1 && row[0] === '')) {
+                                rows.push(row);
+                            }
+                            row = [];
+                            cell = '';
+                        } else {
+                            cell += ch;
+                        }
+                    }
+                }
+                row.push(cell.trim());
+                if (row.length > 0 && !(row.length === 1 && row[0] === '')) {
+                    rows.push(row);
+                }
+                return rows;
+            }
+
+            function handleCsvFile(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const text = e.target.result;
+                    const rows = parseCSV(text);
+                    if (rows.length < 2) { alert('CSV文件为空或格式不正确'); return; }
+                    const header = rows[0];
+                    // 查找列索引
+                    const idxCounterparty = header.findIndex(h => h.includes('交易对方'));
+                    const idxDesc = header.findIndex(h => h.includes('商品说明') || h.includes('说明') || h.includes(
+                        '描述'));
+                    const idxAmount = header.findIndex(h => h.includes('金额'));
+                    if (idxCounterparty < 0 || idxDesc < 0 || idxAmount < 0) {
+                        alert(
+                            'CSV表头需包含：交易对方、商品说明、金额\n当前表头：' + header.join(', '));
+                        return;
+                    }
+                    const dataRows = rows.slice(1).filter(r => r.length >= Math.max(idxCounterparty, idxDesc,
+                        idxAmount) + 1);
+                    if (dataRows.length === 0) { alert('未解析到有效数据行'); return; }
+                    const parsedBills = dataRows.map(r => ({
+                        counterparty: (r[idxCounterparty] || '').trim(),
+                        description: (r[idxDesc] || '').trim(),
+                        amount: parseFloat((r[idxAmount] || '0').replace(/[^\d.\-]/g, '')) || 0,
+                    })).filter(b => b.amount > 0 && b.counterparty);
+
+                    if (parsedBills.length === 0) { alert('未解析到有效账单（金额需>0）'); return; }
+                    openCsvClassifyModal(parsedBills);
+                };
+                reader.readAsText(file, 'UTF-8');
+            }
+
+            function openCsvClassifyModal(parsedBills) {
+                let currentIndex = 0;
+                const total = parsedBills.length;
+                const projectOptions = projects.map(p =>
+                        `<option value="${p.id}">${escHtml(p.name)}</option>`)
+                    .join('');
+                const skipOption = '<option value="_skip">跳过（不关联）</option>';
+
+                function renderCard() {
+                    if (currentIndex >= total) {
+                        // 全部处理完毕
+                        saveData();
+                        renderAll();
+                        closeModal();
+                        alert(`✅ 归类完成！共处理 ${total} 条账单，已关联的明细已更新到对应项目。`);
+                        return;
+                    }
+                    const b = parsedBills[currentIndex];
+                    const body = document.getElementById('csvModalBody');
+                    body.innerHTML = `
+                        <div class="csv-card">
+                            <div class="csv-progress">📝 第 <strong>${currentIndex + 1}</strong> / ${total} 条</div>
+                            <div class="csv-info">🏪 <strong>${escHtml(b.counterparty)}</strong></div>
+                            <div class="csv-info">📄 ${escHtml(b.description)}</div>
+                            <div class="csv-amount">¥ ${fmt(b.amount)}</div>
+                            <label style="font-size:0.85rem;color:var(--text-secondary);">归入项目：</label><br/>
+                            <select id="csvProjectSelect">
+                                ${skipOption}
+                                ${projectOptions}
+                            </select>
+                            <div class="csv-actions">
+                                <button class="btn-outline" id="btnCsvSkip">⏭ 跳过</button>
+                                <button class="btn-wood" id="btnCsvNext">✓ 确认并下一条</button>
+                                <button class="btn-outline" id="btnCsvSkipAll">⏩ 全部跳过</button>
+                                <button class="btn-wood" id="btnCsvBatchAll">📦 全部归入当前项目</button>
+                            </div>
+                        </div>`;
+
+                    document.getElementById('btnCsvSkip').onclick = function() {
+                        currentIndex++;
+                        renderCard();
+                    };
+                    document.getElementById('btnCsvNext').onclick = function() {
+                        const sel = document.getElementById('csvProjectSelect').value;
+                        if (sel !== '_skip') {
+                            bills.push({
+                                id: genId(),
+                                projectId: sel,
+                                counterparty: b.counterparty,
+                                description: b.description,
+                                amount: b.amount,
+                                createdAt: new Date().toISOString(),
+                            });
+                        }
+                        currentIndex++;
+                        renderCard();
+                    };
+                    document.getElementById('btnCsvSkipAll').onclick = function() {
+                        currentIndex = total;
+                        saveData();
+                        renderAll();
+                        closeModal();
+                        alert(`✅ 已全部跳过，未关联任何账单。`);
+                    };
+                    document.getElementById('btnCsvBatchAll').onclick = function() {
+                        const sel = document.getElementById('csvProjectSelect').value;
+                        if (sel === '_skip') { alert('请先选择一个项目'); return; }
+                        const pname = projects.find(p => p.id === sel)?.name || '';
+                        if (!confirm(
+                                `确定将剩余 ${total - currentIndex} 条账单全部归入「${pname}」吗？`)) return;
+                        for (let i = currentIndex; i < total; i++) {
+                            bills.push({
+                                id: genId(),
+                                projectId: sel,
+                                counterparty: parsedBills[i].counterparty,
+                                description: parsedBills[i].description,
+                                amount: parsedBills[i].amount,
+                                createdAt: new Date().toISOString(),
+                            });
+                        }
+                        currentIndex = total;
+                        saveData();
+                        renderAll();
+                        closeModal();
+                        alert(`✅ 已批量归入「${pname}」，共 ${total - currentIndex + (currentIndex === total ? 0 : total - currentIndex)} 条。`);
+                    };
+                }
+
+                const html = `
+                    <div class="modal-dialog">
+                        <div class="modal-header">
+                            <h2>📥 CSV账单归类 — 共 ${total} 条</h2>
+                            <button class="modal-close" onclick="closeModal()">✕</button>
+                        </div>
+                        <div class="modal-body" id="csvModalBody"></div>
+                        <div class="modal-footer">
+                            <button class="btn-outline" onclick="closeModal()">关闭（保留已归类）</button>
+                        </div>
+                    </div>`;
+                openModal(html, function() {
+                    saveData();
+                    renderAll();
+                });
+                setTimeout(renderCard, 50);
+            }
+
+            // ==================== 数据导出 ====================
+            function downloadCSV(filename, rows) {
+                // BOM确保Excel正确识别UTF-8
+                const BOM = '\uFEFF';
+                const csv = BOM + rows.map(r => r.map(c => {
+                    let s = String(c == null ? '' : c);
+                    // 包含逗号、引号或换行则需包裹
+                    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+                        s = '"' + s.replace(/"/g, '""') + '"';
+                    }
+                    return s;
+                }).join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+
+            window.exportProjectsCSV = function() {
+                const rows = [
+                    ['项目名称', '单价', '预估总价', '已产生费用', '状态', '备注']
+                ];
+                sortProjects(projects).forEach(p => {
+                    rows.push([
+                        p.name,
+                        p.unitPrice !== null ? fmt(p.unitPrice) : '',
+                        fmt(p.estimatedCost),
+                        fmt(calcSpent(p.id)),
+                        p.status,
+                        p.note || '',
+                    ]);
+                });
+                downloadCSV('装修项目汇总.csv', rows);
+            };
+
+            window.exportBillsCSV = function() {
+                const rows = [
+                    ['交易对方', '商品说明', '金额', '关联项目', '添加时间']
+                ];
+                const projectMap = {};
+                projects.forEach(p => { projectMap[p.id] = p.name; });
+                bills.forEach(b => {
+                    rows.push([
+                        b.counterparty,
+                        b.description,
+                        fmt(b.amount),
+                        projectMap[b.projectId] || '（未关联）',
+                        new Date(b.createdAt).toLocaleString('zh-CN'),
+                    ]);
+                });
+                downloadCSV('装修账单明细.csv', rows);
+            };
+
+            // ==================== 清空数据 ====================
+            window.clearAllData = function() {
+                if (!confirm('⚠️ 确定清空所有数据吗？\n\n这将删除所有项目和账单明细，且不可恢复！')) return;
+                if (!confirm('再次确认：真的要清空所有数据吗？')) return;
+                projects = [];
+                bills = [];
+                localStorage.removeItem(STORAGE_KEY_PROJECTS);
+                localStorage.removeItem(STORAGE_KEY_BILLS);
+                renderAll();
+                closeModal();
+                alert('已清空所有数据。');
+            };
+
+            // ==================== 初始化 ====================
+            loadData();
+            renderAll();
+
+            // 暴露必要函数到全局作用域
+            window.openDetailModal = window.openDetailModal;
+            window.deleteBill = window.deleteBill;
+            window.addCustomBill = window.addCustomBill;
+            window.deleteProject = window.deleteProject;
+            window.editProject = window.editProject;
+            window.closeModal = window.closeModal;
+            window.triggerCsvImport = window.triggerCsvImport;
+            window.exportProjectsCSV = window.exportProjectsCSV;
+            window.exportBillsCSV = window.exportBillsCSV;
+            window.clearAllData = window.clearAllData;
+        })();
+    </script>
+</body>
+</html>
+```
